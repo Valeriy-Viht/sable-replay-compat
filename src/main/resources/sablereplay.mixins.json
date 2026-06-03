@@ -1,0 +1,15 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "net.stlx.sablereplay.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "SableUDPSnapshotRecordingMixin"
+  ],
+  "client": [
+    "NetworkRegistryReplayFixMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

@@ -1,0 +1,89 @@
+# Values like \${...} are substituted from gradle.properties at build time (generateModMetadata).
+
+# Loader for regular @Mod FML mods.
+modLoader="javafml" #mandatory
+
+# Loader (FML) version range.
+loaderVersion="${loader_version_range}" #mandatory
+
+# License.
+license="${mod_license}"
+
+# Issue tracker (optional).
+#issueTrackerURL="https://change.me.to.your.issue.tracker.example.invalid/" #optional
+
+[[mods]] #mandatory
+
+# Mod identifier.
+modId="${mod_id}" #mandatory
+
+# Mod version.
+version="${mod_version}" #mandatory
+
+# Display name.
+displayName="${mod_name}" #mandatory
+
+# Authors.
+authors="${mod_authors}" #optional
+
+# Mod description (multiline).
+description='''
+Compatibility for the Sable physics engine with ReplayMod (reforgedplaymod): makes moving Sable
+SubLevel contraptions correctly recordable and replayable in replays.
+
+What it fixes:
+  - Movement recording. Sable broadcasts SubLevel pose snapshots bypassing the regular Minecraft
+    connection (in singleplayer via a direct call, in multiplayer over a separate UDP channel), so
+    ReplayMod does not record them and contraptions "freeze" in replays. While recording is active,
+    the mod routes the snapshots over the regular channel — so they end up in the replay, and on
+    playback the contraptions move again.
+  - Quick Mode. ReplayMod's quick mode rebuilds the world without NeoForge's modded network
+    handshake, which leaves the client stuck forever on the "Reconfiguring" screen. During a replay
+    the mod waves the connection through the NeoForge checks as a vanilla connection, and the world
+    loads.
+
+Useful for Sable-based mods — for example Create: Aeronautics (flying contraptions) — to record
+cinematic replays with moving ships and machines.
+
+Note: only replays RECORDED while this mod is installed and active will show moving contraptions.
+Old replays recorded without the mod have no movement data baked in and cannot be fixed afterwards —
+contraptions will stay frozen on playback. Record a fresh replay to see the fix.
+
+Sable is required. ReplayMod (reforgedplaymod) is optional: without it the mod simply stays idle.
+'''
+
+# Mixin config declaration for FML.
+[[mixins]]
+config="${mod_id}.mixins.json"
+
+# --- Dependencies ---
+
+[[dependencies.${mod_id}]] #mandatory
+    modId="neoforge"
+    type="required"
+    versionRange="[${neo_version},)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="minecraft"
+    type="required"
+    versionRange="${minecraft_version_range}"
+    ordering="NONE"
+    side="BOTH"
+
+# Sable — required for the SableUDPServer mixin target and for the very purpose of the mod.
+[[dependencies.${mod_id}]]
+    modId="sable"
+    type="required"
+    versionRange="[1.0,)"
+    ordering="AFTER"
+    side="BOTH"
+
+# ReplayMod (reforgedplaymod) — optional: accessed via reflection, features are simply inactive without it.
+[[dependencies.${mod_id}]]
+    modId="reforgedplaymod"
+    type="optional"
+    versionRange="[0,)"
+    ordering="AFTER"
+    side="CLIENT"
